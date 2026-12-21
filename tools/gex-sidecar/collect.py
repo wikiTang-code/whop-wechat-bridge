@@ -57,9 +57,106 @@ def os_path_local_appdata() -> str:
     return os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
 
 
+def _tcp_open(host: str, port: int, timeout: float = 2.0) -> bool:
+    import socket
+
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _windows_system_proxy() -> str | None:
+    if sys.platform != "win32":
+        return None
+    try:
+        import winreg
+
+        with winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
+        ) as key:
+            enabled, _typ = winreg.QueryValueEx(key, "ProxyEnable")
+            if int(enabled) != 1:
+                return None
+            server, _typ = winreg.QueryValueEx(key, "ProxyServer")
+    except OSError:
+        return None
+    text = str(server or "").strip()
+    if not text:
+        return None
+    if "=" in text:
+        parts = [part.strip() for part in text.split(";") if part.strip()]
+        https = ""
+        for part in parts:
+            name, _, value = part.partition("=")
+            if name.lower() == "https" and value.strip():
+                https = value.strip()
+                break
+        text = https or parts[0].partition("=")[2].strip()
+    if not text:
+        return None
+    if not text.startswith(("http://", "https://", "socks5://", "socks5h://")):
+        text = "http://" + text
+    return text
+
+
+def _proxy_endpoint_open(proxy_url: str) -> bool:
+    from urllib.parse import urlparse
+
+    parsed = urlparse(proxy_url)
+    host = parsed.hostname
+    if not host:
+        return False
+    port = parsed.port
+    if port is None:
+        port = 443 if parsed.scheme == "https" else 80
+    return _tcp_open(host, port)
+
+
+def _with_local_bypass(env: dict) -> None:
+    current = env.get("NO_PROXY") or env.get("no_proxy") or ""
+    items = [item.strip() for item in current.split(",") if item.strip()]
+    for host in ("localhost", "127.0.0.1", "::1"):
+        if host not in items:
+            items.append(host)
+    joined = ",".join(items)
+    env["NO_PROXY"] = joined
+    env["no_proxy"] = joined
+
+
+def _longbridge_proxy_url() -> str | None:
+    """Longbridge CLI ignores the Windows system proxy. Direct TLS to
+    openapi.longbridge.com fails while Clash TUN or the system proxy is on,
+    so use the local Clash port when it is reachable."""
+    proxy = _windows_system_proxy()
+    if proxy and _proxy_endpoint_open(proxy):
+        return proxy
+    fallback = "http://127.0.0.1:7897"
+    if _proxy_endpoint_open(fallback):
+        return fallback
+    return None
+
+
+_LB_PROXY_READY = False
+
+
 def lb_env() -> dict:
     import os
 
+    global _LB_PROXY_READY
+    if not _LB_PROXY_READY:
+        if not any(os.environ.get(name) for name in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy")):
+            proxy = _longbridge_proxy_url()
+            if proxy:
+                os.environ["HTTP_PROXY"] = proxy
+                os.environ["HTTPS_PROXY"] = proxy
+                os.environ["http_proxy"] = proxy
+                os.environ["https_proxy"] = proxy
+        if any(os.environ.get(name) for name in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy")):
+            _with_local_bypass(os.environ)
+        _LB_PROXY_READY = True
     env = os.environ.copy()
     env.setdefault("LONGBRIDGE_REGION", "global")
     return env
