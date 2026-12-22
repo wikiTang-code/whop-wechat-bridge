@@ -4,6 +4,9 @@
 > **时间与时区**：晚场快照 `2026-12-22T08:00:05-05:00`（ET）= **`2026-12-22 21:00:05 Asia/Shanghai (UTC+8)`**；报告生成 `2026-12-22 21:45 Asia/Shanghai (UTC+8)`。  
 > **免责声明**：结构快照不是预测，不构成投资建议。GEX 正负依赖做市商净卖期权的常见假设；`net_gex` 为每 1 点口径，跨标的不可直比绝对金额。
 
+
+> **补记（2026-12-22 21:50 Asia/Shanghai）**：晚场原始快照 `snapshot_20261222_081255.json` 及同目录 `manifest.json`、`latest.json`、`analysis_daily.md` 已从本机 `wt-gex-runner` 只读复制并补推至 GitHub `feat/chg064-offline`（commit `5e43970`），与本报告一一对应；上文“GitHub 尚未同步推送”仅描述报告生成当时的状态。
+
 ---
 
 ## 结论先行
