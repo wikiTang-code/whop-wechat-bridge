@@ -45,9 +45,12 @@
         "snapshot_20261221_202851.json",
         "latest.json",
         "analysis_daily.md",
-        "manifest.json"
+        "manifest.json",
+        "analysis_morning_postclose.md",
+        "gex-chain-20261221-morning.png",
+        "gex-matrix-20261221-morning.png"
       ]
     }
   ],
-  "updated_at": "2026-12-22T09:28:51.477828"
+  "updated_at": "2026-12-22T09:48:02.874628"
 }
