@@ -493,7 +493,7 @@ def run_pipeline() -> int:
             f"> 💻 可直接在本地终端执行 `git pull` 拉取最新全量原始 JSON 数据。"
             f"\n> 📁 日归档: `data/gex/{day_dir.name}/` · `analysis_daily.md`"
         )
-    elif commit_hash and not git_res.get("pushed"):
+    elif commit_hash and not git_res.get("pushed") and os.environ.get("GEX_WRAPPER_PUSH") != "1":
         err = (git_res.get("error") or git_res.get("push_skipped") or "未知原因").strip()
         digest += (
             f"\n\n---\n> ⚠️ **Git 远端推送未成功**: {err}\n"
@@ -501,21 +501,55 @@ def run_pipeline() -> int:
             f"\n> 📁 日归档: `data/gex/{day_dir.name}/`"
         )
 
-    # 5. Push to WeCom
-    webhook = os.environ.get("WECHAT_WORK_WEBHOOK_URL") or os.environ.get("WECHAT_ALERT_WEBHOOK_URL") or ""
-    if not webhook:
-        env_path = ROOT / ".env"
-        if env_path.is_file():
-            for line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-                if "=" in line and not line.strip().startswith("#"):
-                    k, _, v = line.partition("=")
-                    if k.strip() in ("WECHAT_WORK_WEBHOOK_URL", "WECHAT_ALERT_WEBHOOK_URL"):
-                        webhook = v.strip().strip('"').strip("'")
-                        if webhook:
-                            break
+    # 5. Push to WeCom. The scheduled wrapper pushes after this process exits,
+    # so it asks to hold the message until that push result is known.
+    if os.environ.get("GEX_WRAPPER_PUSH") == "1":
+        pending = ROOT / "data" / "gex" / ".pending_wecom.md"
+        pending.write_text(digest, encoding="utf-8")
+        print("[post_collect] WeCom deferred until wrapper push finishes.")
+        print("[post_collect] Post-collection pipeline finished successfully.")
+        return 0
 
+    webhook = _wecom_webhook()
     push_to_wecom(webhook, digest)
     print("[post_collect] Post-collection pipeline finished successfully.")
+    return 0
+
+
+def _wecom_webhook() -> str:
+    webhook = os.environ.get("WECHAT_WORK_WEBHOOK_URL") or os.environ.get("WECHAT_ALERT_WEBHOOK_URL") or ""
+    if webhook:
+        return webhook
+    env_path = ROOT / ".env"
+    if env_path.is_file():
+        for line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if "=" in line and not line.strip().startswith("#"):
+                k, _, v = line.partition("=")
+                if k.strip() in ("WECHAT_WORK_WEBHOOK_URL", "WECHAT_ALERT_WEBHOOK_URL"):
+                    webhook = v.strip().strip('"').strip("'")
+                    if webhook:
+                        return webhook
+    return ""
+
+
+def send_deferred_wecom(push_ok: bool, commit_hash: str, detail: str) -> int:
+    pending = ROOT / "data" / "gex" / ".pending_wecom.md"
+    if not pending.is_file():
+        print("[post_collect] no deferred WeCom digest")
+        return 0
+    digest = pending.read_text(encoding="utf-8")
+    if push_ok:
+        digest += (
+            f"\n\n---\n> 📦 **Git 同步就绪**: Commit `{commit_hash}` (`feat/chg064-offline`)\n"
+            f"> 💻 可直接在本地终端执行 `git pull` 拉取最新全量原始 JSON 数据。"
+        )
+    else:
+        digest += (
+            f"\n\n---\n> ⚠️ **Git 远端推送未成功**: {detail}\n"
+            f"> 💻 本地已生成 Commit `{commit_hash}`，但未能推送到 GitHub，请注意排查。"
+        )
+    push_to_wecom(_wecom_webhook(), digest)
+    pending.unlink()
     return 0
 
 
