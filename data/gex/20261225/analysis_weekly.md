@@ -1,3 +1,4 @@
-# analysis_weekly.md (reserved)
+# GEX一周总结-20261221至20261225
 
-Weekly rollup hook — not generated yet. Downstream may read this path later.
+本周周报已生成，见同目录 `GEX一周总结-20261221至20261225.md` 与附图 `gex-weekly-20261221-20261225.png`。
+覆盖美东交易周 2026-12-21 至 2026-12-25（圣诞周）：成功 9 / 10 场快照（缺周一盘前，无 SPX 缺失；12-25 两场为圣诞休市时间衰减快照，OI 仍为 prior_close_t1）。
