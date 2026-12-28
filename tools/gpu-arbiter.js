@@ -19,7 +19,7 @@
  *    - 深车道 (isDeepLane) 请求直接退避 (返回 HTTP 503 + Retry-After)
  */
 
-import { execSync } from 'child_process';
+import { execFileSync, execSync } from 'child_process';
 import { safeUnloadModel, ensureModelReady, getLoadedModels, unloadAllModels } from './lms-guard.js';
 import { getRuntimeAdapter } from './ai-runtime-adapter.js';
 
@@ -40,6 +40,42 @@ export function isForbiddenLocalGpuRequest({ purpose = '', vram_mb_estimate = 0,
   if (/(wan\s*2\.[12]\s*-?\s*14|wan14|wan-?14|a14b|wan2\.2.?a14b)/i.test(blob)) return true;
   if (/\b14b\b/i.test(blob) && /wan|video|diffusion|comfy/i.test(blob)) return true;
   return false;
+}
+
+const VRAM_BUDGET_MB = 18432;
+let vramProbeCache = { at: 0, value: null };
+
+function probeLocalFreeVramMb() {
+  const now = Date.now();
+  if (now - vramProbeCache.at < 2500) return vramProbeCache.value;
+  try {
+    const out = execFileSync('powershell', [
+      '-NoProfile',
+      '-Command',
+      "(Get-Counter '\\GPU Adapter Memory(*)\\Dedicated Usage').CounterSamples | ForEach-Object { [int64]$_.CookedValue }"
+    ], { encoding: 'utf8', timeout: 8000 });
+    const samples = String(out)
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map(Number)
+      .filter((n) => Number.isFinite(n) && n >= 0);
+    if (samples.length === 0) {
+      vramProbeCache = { at: now, value: null };
+      return null;
+    }
+    const usedMb = Math.max(...samples) / (1024 * 1024);
+    if (!Number.isFinite(usedMb) || usedMb < 0) {
+      vramProbeCache = { at: now, value: null };
+      return null;
+    }
+    const free = Math.max(0, Math.round(VRAM_BUDGET_MB - usedMb));
+    vramProbeCache = { at: now, value: free };
+    return free;
+  } catch {
+    vramProbeCache = { at: now, value: null };
+    return null;
+  }
 }
 
 function gpuChatServerStillRunning() {
@@ -102,9 +138,7 @@ class GpuArbiter {
       }
     } catch (_) {}
 
-    // ~18 GB usable budget on 7900 XT after desktop reserve (protocol §1)
-    const usableMb = 18432;
-    const free_vram_mb = usedMb > 0 ? Math.max(0, usableMb - usedMb) : null;
+    const free_vram_mb = probeLocalFreeVramMb();
 
     return {
       // v0.1.4 external contract aliases
