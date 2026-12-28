@@ -1,7 +1,7 @@
 /**
  * AI Router policy (local-14B first):
  * 1. Default bulk/online text (news reduce, RAG, routine chat analysis, task-queue jobs 14B can do)
- *    goes to local LM Studio qwen2.5-14b-instruct when reachable.
+ *    goes to llama-swap local-deep when reachable.
  * 2. Gemini is reserved for vision / explicit cloud-only, plus sparse fallback when 14B is down
  *    (strict rate limits so Key #1 is not slammed).
  * 3. On Gemini 429/401/invalid: fail over to 14B; do NOT rotate to Key #2 in a tight loop.
@@ -9,10 +9,10 @@
  * Keep the existing Gemini key pool; never hardcode keys.
  */
 
-export const LOCAL_LM_FAST_MODEL = 'qwen2.5-coder-1.5b-instruct';
-export const LOCAL_LM_DEEP_MODEL = 'qwen2.5-14b-instruct';
+export const LOCAL_LM_FAST_MODEL = 'local-fast';
+export const LOCAL_LM_DEEP_MODEL = 'local-deep';
 export const LOCAL_LM_DEFAULT_MODEL = LOCAL_LM_DEEP_MODEL;
-export const LOCAL_LM_DEFAULT_BASE = 'http://127.0.0.1:8080';
+export const LOCAL_LM_DEFAULT_BASE = 'http://127.0.0.1:19180';
 export const LOCAL_PROMPT_SAFE_CHARS = 12000;
 
 import { ensureModelReady } from './tools/lms-guard.js';

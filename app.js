@@ -1459,8 +1459,8 @@ function populateSettingsForm(config) {
   document.getElementById('monitor_interval_minutes').value = config.MONITOR_INTERVAL_MINUTES || '15';
   document.getElementById('ollama_base_url').value = config.OLLAMA_BASE_URL || 'http://localhost:11434';
   document.getElementById('ollama_model').value = config.OLLAMA_MODEL || 'deepseek-r1';
-  document.getElementById('lm_studio_base_url').value = config.LM_STUDIO_BASE_URL || 'http://127.0.0.1:8080';
-  document.getElementById('lm_studio_model').value = config.LM_STUDIO_MODEL || 'qwen2.5-14b-instruct';
+  document.getElementById('lm_studio_base_url').value = config.LM_STUDIO_BASE_URL || 'http://127.0.0.1:19180';
+  document.getElementById('lm_studio_model').value = config.LM_STUDIO_MODEL || 'local-deep';
   
   // Set risk controls
   document.getElementById('mock_trading_mode').value = config.MOCK_TRADING_MODE || 'true';

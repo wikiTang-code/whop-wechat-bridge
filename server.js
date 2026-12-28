@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import https from 'https';
 import { spawn, exec, execSync } from 'child_process';
@@ -1116,7 +1117,7 @@ app.get('/api/system/monitor', async (req, res) => {
         socket.connect(port, host);
       });
     };
-    const localModelConnected = await checkLocalPort(8080, '127.0.0.1');
+    const localModelConnected = await checkLocalPort(19180, '127.0.0.1');
 
     // c. 获取 GPU 锁状态
     const gpuLockStatus = global.gpuLock ? {
@@ -2135,8 +2136,8 @@ app.get('/api/config', (req, res) => {
       GEMINI_API_KEY_MASKED: mask(process.env.GEMINI_API_KEY),
       OLLAMA_BASE_URL: process.env.OLLAMA_BASE_URL || 'http://localhost:11434',
       OLLAMA_MODEL: process.env.OLLAMA_MODEL || 'deepseek-r1',
-      LM_STUDIO_BASE_URL: process.env.LM_STUDIO_BASE_URL || 'http://127.0.0.1:8080',
-      LM_STUDIO_MODEL: process.env.LM_STUDIO_MODEL || 'qwen2.5-14b-instruct',
+      LM_STUDIO_BASE_URL: process.env.LM_STUDIO_BASE_URL || 'http://127.0.0.1:19180',
+      LM_STUDIO_MODEL: process.env.LM_STUDIO_MODEL || 'local-deep',
       WHOP_CHAT_CHANNEL_ID: process.env.WHOP_CHAT_CHANNEL_ID || '',
       WHOP_SIGNAL_CHANNEL_IDS: process.env.WHOP_SIGNAL_CHANNEL_IDS || 'chat_feed_1CTrCEx44dP13jW3RVkYiS,chat_feed_1CWLuNUVYVVYttro8gAvJ5',
       TARGET_SPEAKER_USER_IDS: process.env.TARGET_SPEAKER_USER_IDS || '',
@@ -2361,7 +2362,7 @@ app.post('/api/reports/dimensional-summary', requireCsrf, async (req, res) => {
     if (provider === 'ollama') {
       modelNameUsed = `Ollama (${process.env.OLLAMA_MODEL || 'deepseek-r1'})`;
     } else if (provider === 'lm-studio') {
-      modelNameUsed = `LM Studio (${process.env.LM_STUDIO_MODEL || 'qwen2.5-14b-instruct'})`;
+      modelNameUsed = `LM Studio (${process.env.LM_STUDIO_MODEL || 'local-deep'})`;
     }
 
     const reportId = saveReport({
@@ -2480,7 +2481,7 @@ app.post('/api/strategies/analyze', requireCsrf, async (req, res) => {
     if (provider === 'ollama') {
       modelNameUsed = `Ollama (${process.env.OLLAMA_MODEL || 'deepseek-r1'})`;
     } else if (provider === 'lm-studio') {
-      modelNameUsed = `LM Studio (${process.env.LM_STUDIO_MODEL || 'qwen2.5-14b-instruct'})`;
+      modelNameUsed = `LM Studio (${process.env.LM_STUDIO_MODEL || 'local-deep'})`;
     }
 
     const reportId = saveReport({
@@ -2515,7 +2516,7 @@ let isVectorSearchEnabled = false;
 let isEmbeddingWorkerRunning = false;
 
 async function fetchLMStudioEmbedding(text) {
-  const baseUrl = process.env.LM_STUDIO_BASE_URL || 'http://127.0.0.1:8080';
+  const baseUrl = process.env.LM_STUDIO_BASE_URL || 'http://127.0.0.1:19180';
   const model = process.env.LM_STUDIO_EMBEDDING_MODEL || 'text-embedding-nomic-embed-text-v1.5';
   const url = `${baseUrl.replace(/\/$/, '')}/v1/embeddings`;
 

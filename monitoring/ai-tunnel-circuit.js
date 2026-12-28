@@ -21,7 +21,7 @@ let lastProbe = {
   at: null,
   detail: '',
   host: '127.0.0.1',
-  port: 8080,
+  port: 19180,
 };
 let started = false;
 let probeTimer = null;
@@ -33,13 +33,13 @@ function enabled() {
 function parseBase(baseUrl) {
   try {
     const u = new URL(baseUrl || LOCAL_LM_DEFAULT_BASE);
-    return { host: u.hostname || '127.0.0.1', port: Number(u.port) || 8080 };
+    return { host: u.hostname || '127.0.0.1', port: Number(u.port) || 19180 };
   } catch {
-    return { host: '127.0.0.1', port: 8080 };
+    return { host: '127.0.0.1', port: 19180 };
   }
 }
 
-export function probeLocalLmPort(host = '127.0.0.1', port = 8080, timeoutMs = DEFAULT_TIMEOUT_MS) {
+export function probeLocalLmPort(host = '127.0.0.1', port = 19180, timeoutMs = DEFAULT_TIMEOUT_MS) {
   return new Promise((resolve) => {
     const socket = new net.Socket();
     let settled = false;
@@ -91,9 +91,9 @@ async function transitionToOpen(detail) {
     subsystem: 'ai_tunnel',
     level: 'critical',
     title: '本地 14B 隧道不可达',
-    detail: `127.0.0.1:8080 探活失败，已悬挂 task_queue 队头消费（不重试、不转抛 Gemini）。\n${detail}`,
+    detail: `127.0.0.1:19180 llama-swap 探活失败，已悬挂 task_queue 队头消费（不重试、不转抛 Gemini）。\n${detail}`,
     evidence: getAiTunnelStatus(),
-    suggestion: '检查本机 WSL llama-server（npm run ai:cutover）与 ssh -R 8080 隧道；恢复后自动续消费',
+    suggestion: '检查 127.0.0.1:19180 llama-swap 统一入口；恢复后自动续消费',
     key: 'ai_tunnel',
   });
 }

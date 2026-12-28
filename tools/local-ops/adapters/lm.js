@@ -5,6 +5,8 @@ import { LOCAL_LM_DEFAULT_BASE } from '../../../ai-router-policy.js';
 import { createTunnelManager } from '../tunnel.js';
 
 const MODEL_ALLOW = new Set([
+  'local-deep',
+  'local-fast',
   'qwen2.5-14b-instruct',
   'qwen2.5-14b-instruct@q4_k_m',
   'qwen2.5-coder-1.5b-instruct',
@@ -14,9 +16,9 @@ const MODEL_ALLOW = new Set([
 function parseBase(baseUrl) {
   try {
     const u = new URL(baseUrl || LOCAL_LM_DEFAULT_BASE);
-    return { host: u.hostname || '127.0.0.1', port: Number(u.port) || 8080 };
+    return { host: u.hostname || '127.0.0.1', port: Number(u.port) || 19180 };
   } catch {
-    return { host: '127.0.0.1', port: 8080 };
+    return { host: '127.0.0.1', port: 19180 };
   }
 }
 
@@ -144,7 +146,7 @@ export function createLmAdapter({
       }
 
       if (id === 'lm.load') {
-        const model = String(args.model || 'qwen2.5-14b-instruct');
+        const model = String(args.model || 'local-deep');
         if (!MODEL_ALLOW.has(model)) {
           throw new Error(`model must be one of ${[...MODEL_ALLOW].join(',')}`);
         }

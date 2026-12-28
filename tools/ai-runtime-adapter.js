@@ -187,8 +187,8 @@ export class WslLlamaAdapter extends BaseRuntimeAdapter {
   constructor(options = {}) {
     super('wsl-llama-server');
     // CHG-024: on Windows, prefer WSL eth IP for :18080 so unload works without localhost bridge
-    this.host = resolveWslSupervisorHost(options.host);
-    this.port = options.port || 8080;
+    this.host = options.host || process.env.WSL_SUPERVISOR_HOST || '127.0.0.1';
+    this.port = options.port || 19180;
     this.supervisorPort = options.supervisorPort || parseInt(process.env.WSL_SUPERVISOR_PORT || '18080', 10);
   }
 
@@ -209,8 +209,12 @@ export class WslLlamaAdapter extends BaseRuntimeAdapter {
     }
 
     // 2. 备选：探测标准 OpenAI /v1/models 接口
+    const configuredBase = (process.env.LM_STUDIO_BASE_URL || '').trim().replace(/\/$/, '');
+    const modelsUrl = configuredBase
+      ? `${configuredBase}/v1/models`
+      : `http://${this.host}:${this.port}/v1/models`;
     const apiRes = syncHttpRequest({
-      url: `http://${this.host}:${this.port}/v1/models`,
+      url: modelsUrl,
       method: 'GET',
       timeout: 2000
     });

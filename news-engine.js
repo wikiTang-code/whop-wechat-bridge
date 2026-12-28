@@ -24,8 +24,8 @@ const COMMUNITY_FILTERED_LIMIT = parseInt(process.env.NEWS_COMMUNITY_FILTERED_LI
 async function callLocalAI(provider, prompt) {
   const localProvider = provider === 'ollama' ? 'ollama' : 'lm-studio';
   if (localProvider === 'lm-studio') {
-    const baseUrl = process.env.LM_STUDIO_BASE_URL || 'http://127.0.0.1:8080';
-    const model = process.env.LM_STUDIO_MODEL || 'qwen2.5-14b-instruct';
+    const baseUrl = process.env.LM_STUDIO_BASE_URL || 'http://127.0.0.1:19180';
+    const model = process.env.LM_STUDIO_MODEL || 'local-deep';
     return await analyzeWithLMStudio(baseUrl, model, prompt);
   } else {
     const baseUrl = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
