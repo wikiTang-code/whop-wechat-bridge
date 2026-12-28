@@ -129,8 +129,8 @@ async function callLocalAI(provider, prompt) {
 
   try {
     if (localProvider === 'lm-studio') {
-      const baseUrl = process.env.LM_STUDIO_BASE_URL || 'http://127.0.0.1:8080';
-      const model = process.env.LM_STUDIO_MODEL || 'qwen2.5-14b-instruct';
+      const baseUrl = process.env.LM_STUDIO_BASE_URL || 'http://127.0.0.1:19180';
+      const model = process.env.LM_STUDIO_MODEL || 'local-deep';
 
       // 本地 GPU 智能安全保护 + 大V增量分块漫游条件检测
       if (prompt.length > 4500) {

@@ -4,7 +4,7 @@
  * 
  * 职责：
  * 1. 结构化抽取口语化交易要素 (Symbol, Action, Price, SourceLotPrice, Fraction, StopLoss)
- * 2. 对接本地反代 LM Studio (默认 http://127.0.0.1:8080，qwen2.5-14b-instruct)
+ * 2. 对接 llama-swap (默认 http://127.0.0.1:19180，local-deep)
  * 3. 具备极低延迟、零外部 API 开销、双重确定性兜底 (LLM JSON -> Tokenizer Fallback)
  */
 

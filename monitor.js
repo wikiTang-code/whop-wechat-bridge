@@ -2152,7 +2152,7 @@ ${messagesText}`;
   if (provider === 'ollama') {
     modelNameUsed = 'Ollama (' + (process.env.OLLAMA_MODEL || 'deepseek-r1') + ')';
   } else if (provider === 'lm-studio') {
-    modelNameUsed = 'LM Studio (' + (process.env.LM_STUDIO_MODEL || 'qwen2.5-14b-instruct') + ')';
+    modelNameUsed = 'LM Studio (' + (process.env.LM_STUDIO_MODEL || 'local-deep') + ')';
   }
 
   const durationAI = ((Date.now() - startTimeAI) / 1000).toFixed(1);
@@ -2333,7 +2333,7 @@ ${newMessagesText}
   if (provider === 'ollama') {
     modelNameUsed = `Ollama (${process.env.OLLAMA_MODEL || 'deepseek-r1'})`;
   } else if (provider === 'lm-studio') {
-    modelNameUsed = `LM Studio (${process.env.LM_STUDIO_MODEL || 'qwen2.5-14b-instruct'})`;
+    modelNameUsed = `LM Studio (${process.env.LM_STUDIO_MODEL || 'local-deep'})`;
   }
 
   // Save to DB
@@ -2432,7 +2432,7 @@ ${klineStats}
   if (provider === 'ollama') {
     modelNameUsed = `Ollama (${process.env.OLLAMA_MODEL || 'deepseek-r1'})`;
   } else if (provider === 'lm-studio') {
-    modelNameUsed = `LM Studio (${process.env.LM_STUDIO_MODEL || 'qwen2.5-14b-instruct'})`;
+    modelNameUsed = `LM Studio (${process.env.LM_STUDIO_MODEL || 'local-deep'})`;
   }
 
   // Save report to DB (strategy = 'KLINE_COMBINED')

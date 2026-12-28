@@ -19,6 +19,7 @@
  *    - 深车道 (isDeepLane) 请求直接退避 (返回 HTTP 503 + Retry-After)
  */
 
+import { execSync } from 'child_process';
 import { safeUnloadModel, ensureModelReady, getLoadedModels, unloadAllModels } from './lms-guard.js';
 import { getRuntimeAdapter } from './ai-runtime-adapter.js';
 
@@ -41,14 +42,30 @@ export function isForbiddenLocalGpuRequest({ purpose = '', vram_mb_estimate = 0,
   return false;
 }
 
+function gpuChatServerStillRunning() {
+  try {
+    const out = execSync(
+      'powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name=\'llama-server.exe\'\\" | Select-Object -ExpandProperty CommandLine"',
+      { encoding: 'utf8', timeout: 8000 }
+    );
+    return out.split(/\r?\n/).some((line) =>
+      /ai-infra[\\/]+bin[\\/]+llama-server\.exe/i.test(line) && !/--embeddings\b/i.test(line)
+    );
+  } catch {
+    return true;
+  }
+}
+
 function modelStillLoaded(modelKey) {
   const key = String(modelKey || '').toLowerCase();
   try {
-    return getLoadedModels().some((m) => {
+    const listed = getLoadedModels().some((m) => {
       const id = String(m.identifier || '').toLowerCase();
       const mk = String(m.modelKey || '').toLowerCase();
       return id.includes(key) || mk.includes(key);
     });
+    if (!listed) return false;
+    return gpuChatServerStillRunning();
   } catch {
     return true; // unknown → treat as still loaded (fail closed for exclusive)
   }
@@ -64,8 +81,8 @@ class GpuArbiter {
     this.ttlTimer = null;
     this.modeBefore = ArbiterState.IDLE;
     this.waitQueue = [];
-    this.defaultDeepModel = 'qwen2.5-14b-instruct';
-    this.defaultFastModel = 'qwen2.5-coder-1.5b-instruct';
+    this.defaultDeepModel = process.env.LM_STUDIO_DEEP_MODEL || 'local-deep';
+    this.defaultFastModel = process.env.LM_STUDIO_FAST_MODEL || 'local-fast';
     this.restorePending = false;
   }
 
@@ -484,13 +501,13 @@ class GpuArbiter {
       const delayMs = parseInt(process.env.GPU_RESTORE_DELAY_MS || '2500', 10);
       const wait = Number.isFinite(delayMs) ? Math.max(0, delayMs) : 2500;
       const timer = setTimeout(() => {
-        ensureModelReady(targetDeepModel)
-          .catch(err => {
-            console.error(`[Arbiter] 释放后异步唤醒 14B 异常:`, err.message);
-          })
-          .finally(() => {
-            this.restorePending = false;
-          });
+        try {
+          getRuntimeAdapter().load(targetDeepModel);
+        } catch (err) {
+          console.error(`[Arbiter] 释放后异步唤醒 14B 异常:`, err.message);
+        } finally {
+          this.restorePending = false;
+        }
       }, wait);
       if (timer.unref) timer.unref();
     }
