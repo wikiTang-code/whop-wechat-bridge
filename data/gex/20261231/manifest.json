@@ -47,7 +47,54 @@
         "analysis_daily.md",
         "manifest.json"
       ]
+    },
+    {
+      "filename": "snapshot_20261231_202544.json",
+      "date": "20261231",
+      "generated_at": "2026-12-31T20:15:07-05:00",
+      "session": "morning_post_market",
+      "size_bytes": 464422,
+      "tickers_count": 29,
+      "tickers": [
+        "TSLA",
+        "NBIS",
+        "IREN",
+        "CRWV",
+        "CIFR",
+        "CBRS",
+        "RIOT",
+        "AEHR",
+        "PL",
+        "INTC",
+        "NOK",
+        "WDC",
+        "GLW",
+        "AKAM",
+        "OKLO",
+        "ONDS",
+        "MU",
+        "COHR",
+        "SOXL",
+        "COIN",
+        "NVDA",
+        "LITE",
+        "SOXX",
+        "AAPL",
+        "MSFT",
+        "GOOGL",
+        "AMZN",
+        "META",
+        "SPCX"
+      ],
+      "zero_dte_count": 3,
+      "note": "Daily archive: morning_post_market (29 matrix, 3 0DTE)",
+      "files": [
+        "snapshot_20261231_202544.json",
+        "latest.json",
+        "analysis_daily.md",
+        "manifest.json"
+      ]
     }
   ],
-  "updated_at": "2026-12-31T21:10:41.846396"
+  "updated_at": "2027-01-01T09:25:44.887541"
 }
